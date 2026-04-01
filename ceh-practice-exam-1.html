@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH Practice Exam — 30 Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Archivo+Black&family=Archivo:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --surface: #0a0d16;
+  --card: #0d1220;
+  --border: #182030;
+  --accent: #7060ff;
+  --accent2: #ff6060;
+  --green: #30e090;
+  --yellow: #ffd060;
+  --muted: #304060;
+  --text: #c0d4f0;
+  --text-dim: #506080;
+  --mono: 'Share Tech Mono', monospace;
+  --display: 'Archivo Black', sans-serif;
+  --body: 'Archivo', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); min-height: 100vh; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 70% 0%, rgba(112,96,255,0.07) 0%, transparent 50%);
+  pointer-events: none;
+}
+.wrap { max-width: 780px; margin: 0 auto; padding: 44px 20px 80px; position: relative; }
+
+/* Screens */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* START SCREEN */
+.start-hdr { margin-bottom: 40px; }
+.start-tag { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 3px; margin-bottom: 12px; }
+h1 { font-family: var(--display); font-size: clamp(40px,7vw,72px); line-height: 1; }
+h1 em { font-style: normal; color: var(--accent); }
+.start-sub { margin-top: 14px; font-size: 14px; color: var(--text-dim); line-height: 1.7; max-width: 520px; }
+
+.rules-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 32px 0;
+}
+.rule-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 16px;
+}
+.rule-num { font-family: var(--mono); font-size: 20px; color: var(--accent); margin-bottom: 6px; }
+.rule-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+
+.start-btn {
+  background: var(--accent); border: none; border-radius: 3px;
+  padding: 14px 40px; font-family: var(--display); font-size: 18px;
+  color: #fff; cursor: pointer; letter-spacing: 1px; transition: all 0.2s;
+}
+.start-btn:hover { background: #8878ff; transform: translateY(-1px); }
+
+/* EXAM SCREEN */
+.exam-hdr {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.q-counter { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.q-num { font-family: var(--display); font-size: 28px; color: var(--accent); line-height: 1; }
+.timer-block { margin-left: auto; text-align: right; }
+.timer-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 2px; }
+.timer-val {
+  font-family: var(--mono); font-size: 28px; color: var(--green);
+  transition: color 0.3s;
+}
+.timer-val.warn { color: var(--yellow); }
+.timer-val.danger { color: var(--accent2); }
+
+.domain-tag {
+  display: inline-block; font-family: var(--mono); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px;
+  border-radius: 2px; margin-bottom: 16px; background: rgba(112,96,255,0.1);
+  color: var(--accent); border: 1px solid rgba(112,96,255,0.3);
+}
+
+.q-text { font-size: 18px; font-weight: 500; line-height: 1.5; margin-bottom: 24px; }
+
+.options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.opt {
+  background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+  padding: 14px 18px; cursor: pointer; font-size: 14px; line-height: 1.5;
+  transition: all 0.15s; display: flex; gap: 14px; align-items: flex-start;
+}
+.opt:hover { border-color: rgba(112,96,255,0.5); background: rgba(112,96,255,0.05); }
+.opt.selected { border-color: var(--accent); background: rgba(112,96,255,0.1); }
+.opt.correct { border-color: var(--green); background: rgba(48,224,144,0.08); }
+.opt.wrong { border-color: var(--accent2); background: rgba(255,96,96,0.08); }
+.opt-letter {
+  font-family: var(--mono); font-size: 11px; color: var(--muted);
+  min-width: 20px; padding-top: 1px;
+}
+.opt.selected .opt-letter { color: var(--accent); }
+.opt.correct .opt-letter { color: var(--green); }
+.opt.wrong .opt-letter { color: var(--accent2); }
+
+.explanation {
+  background: rgba(48,224,144,0.05); border: 1px solid rgba(48,224,144,0.2);
+  border-radius: 3px; padding: 14px 16px; margin-bottom: 20px;
+  font-size: 13px; line-height: 1.7; color: var(--text); display: none;
+}
+.explanation.show { display: block; }
+.exp-label { font-family: var(--mono); font-size: 9px; color: var(--green); letter-spacing: 2px; margin-bottom: 6px; }
+
+.next-btn {
+  background: var(--accent); border: none; border-radius: 3px;
+  padding: 12px 32px; font-family: var(--mono); font-size: 11px;
+  color: #fff; cursor: pointer; letter-spacing: 2px; transition: all 0.2s;
+  display: none; text-transform: uppercase;
+}
+.next-btn.show { display: inline-block; }
+.next-btn:hover { background: #8878ff; }
+
+.skip-btn {
+  background: none; border: 1px solid var(--border); border-radius: 3px;
+  padding: 12px 24px; font-family: var(--mono); font-size: 11px;
+  color: var(--muted); cursor: pointer; letter-spacing: 2px; margin-left: 12px; transition: all 0.2s;
+  text-transform: uppercase;
+}
+.skip-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+
+/* RESULTS SCREEN */
+.results-hdr { margin-bottom: 32px; }
+.score-big { font-family: var(--display); font-size: clamp(60px,12vw,100px); line-height: 1; }
+.score-big span { color: var(--accent); }
+.score-sub { font-size: 15px; color: var(--text-dim); margin-top: 8px; }
+
+.domain-breakdown {
+  background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+  padding: 24px; margin: 28px 0;
+}
+.db-title { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 3px; margin-bottom: 20px; }
+.domain-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dr-name { font-family: var(--mono); font-size: 11px; color: var(--text-dim); min-width: 160px; letter-spacing: 1px; }
+.dr-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.dr-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+.dr-score { font-family: var(--mono); font-size: 11px; min-width: 60px; text-align: right; }
+.dr-good { background: var(--green); color: var(--green); }
+.dr-mid { background: var(--yellow); color: var(--yellow); }
+.dr-bad { background: var(--accent2); color: var(--accent2); }
+
+.wrong-list { margin-top: 24px; }
+.wl-title { font-family: var(--mono); font-size: 10px; color: var(--accent2); letter-spacing: 3px; margin-bottom: 16px; }
+.wrong-item {
+  background: var(--card); border: 1px solid rgba(255,96,96,0.2); border-radius: 3px;
+  padding: 16px; margin-bottom: 10px;
+}
+.wi-domain { font-family: var(--mono); font-size: 9px; color: var(--accent2); letter-spacing: 2px; margin-bottom: 6px; }
+.wi-q { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.wi-yours { font-size: 12px; color: var(--accent2); margin-bottom: 4px; }
+.wi-correct { font-size: 12px; color: var(--green); }
+
+.retry-btn {
+  background: none; border: 1px solid var(--accent); border-radius: 3px;
+  padding: 12px 32px; font-family: var(--mono); font-size: 11px;
+  color: var(--accent); cursor: pointer; letter-spacing: 2px; transition: all 0.2s;
+  text-transform: uppercase; margin-top: 8px;
+}
+.retry-btn:hover { background: rgba(112,96,255,0.1); }
+
+/* Progress bar */
+.exam-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.ep-track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.ep-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+.ep-text { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- START SCREEN -->
+<div class="screen active" id="startScreen">
+  <div class="start-hdr">
+    <div class="start-tag">// CEH Practice Exam · Session 10</div>
+    <h1>30 <em>QUESTIONS</em><br>45 SEC EACH</h1>
+    <p class="start-sub">Exam-style CEH questions covering all 5 domains. After completion, your wrong answers are automatically categorised by domain — so you know exactly where to focus.</p>
+  </div>
+  <div class="rules-grid">
+    <div class="rule-card"><div class="rule-num">30</div><div class="rule-text">Questions across all CEH domains</div></div>
+    <div class="rule-card"><div class="rule-num">45s</div><div class="rule-text">Timer per question — exam pace</div></div>
+    <div class="rule-card"><div class="rule-num">Auto</div><div class="rule-text">Domain breakdown of wrong answers</div></div>
+    <div class="rule-card"><div class="rule-num">Pass</div><div class="rule-text">70%+ score = CEH exam ready signal</div></div>
+  </div>
+  <button class="start-btn" onclick="startExam()">BEGIN EXAM</button>
+</div>
+
+<!-- EXAM SCREEN -->
+<div class="screen" id="examScreen">
+  <div class="exam-hdr">
+    <div>
+      <div class="q-counter">QUESTION</div>
+      <div class="q-num" id="qNum">01</div>
+    </div>
+    <div class="exam-progress" style="flex:1;margin:0 20px;">
+      <div class="ep-track"><div class="ep-fill" id="epFill" style="width:0%"></div></div>
+      <div class="ep-text" id="epText">1/30</div>
+    </div>
+    <div class="timer-block">
+      <div class="timer-label">SECONDS</div>
+      <div class="timer-val" id="timerVal">45</div>
+    </div>
+  </div>
+
+  <div class="domain-tag" id="qDomain">Domain</div>
+  <div class="q-text" id="qText"></div>
+  <div class="options" id="qOptions"></div>
+  <div class="explanation" id="qExplanation">
+    <div class="exp-label">// EXPLANATION</div>
+    <div id="expText"></div>
+  </div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">NEXT →</button>
+  <button class="skip-btn" id="skipBtn" onclick="skipQuestion()">SKIP</button>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div class="screen" id="resultsScreen">
+  <div class="results-hdr">
+    <div class="start-tag">// EXAM COMPLETE</div>
+    <div class="score-big" id="scoreBig"></div>
+    <div class="score-sub" id="scoreSub"></div>
+  </div>
+  <div class="domain-breakdown">
+    <div class="db-title">// PERFORMANCE BY DOMAIN</div>
+    <div id="domainRows"></div>
+  </div>
+  <div class="wrong-list" id="wrongList"></div>
+  <button class="retry-btn" onclick="location.reload()">RETRY EXAM</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  // RECON
+  { domain:"Recon", q:"Which Nmap flag is used to perform a SYN stealth scan?", opts:["-sT","-sS","-sU","-sA"], correct:1, exp:"'-sS' performs a SYN scan — it sends SYN and waits for SYN-ACK/RST without completing the 3-way handshake. '-sT' completes the full connection. '-sU' is UDP. '-sA' is ACK scan." },
+  { domain:"Recon", q:"What Google Dork operator restricts results to a specific website?", opts:["intitle:","filetype:","site:","cache:"], correct:2, exp:"'site:' limits results to a domain. e.g. site:target.com shows only pages from that domain. Essential for mapping exposed content." },
+  { domain:"Recon", q:"What DNS record type maps a hostname to an IPv4 address?", opts:["MX","NS","CNAME","A"], correct:3, exp:"An 'A' record maps a hostname to an IPv4 address. 'MX' is for mail servers. 'NS' points to nameservers. 'CNAME' is an alias for another hostname." },
+  { domain:"Recon", q:"What type of reconnaissance does NOT interact with the target system?", opts:["Active reconnaissance","Port scanning","Passive reconnaissance","Banner grabbing"], correct:2, exp:"Passive recon gathers information without directly interacting with the target — e.g. WHOIS, Google, Shodan. Active recon touches the target (port scans, ping sweeps) and may be detected." },
+  { domain:"Recon", q:"What is the primary purpose of the Shodan search engine?", opts:["Finding social media profiles","Searching internet-connected devices and open ports","Querying DNS records","Scanning local networks"], correct:1, exp:"Shodan indexes banners from internet-facing services — letting attackers find exposed cameras, routers, databases, and industrial systems without touching the target." },
+  // SCANNING
+  { domain:"Scanning", q:"What Nmap scan type completes the full TCP 3-way handshake?", opts:["-sS (SYN scan)","-sU (UDP scan)","-sT (TCP connect scan)","-sF (FIN scan)"], correct:2, exp:"'-sT' completes the full handshake — SYN, SYN-ACK, ACK. It's detectable and logged but doesn't require root. '-sS' is stealthier as it never completes the connection." },
+  { domain:"Scanning", q:"What does a port status of 'filtered' mean in an Nmap result?", opts:["Port is open and accepting connections","Port is closed","A firewall is blocking probe packets","The service is encrypted"], correct:2, exp:"'Filtered' means Nmap cannot determine if the port is open or closed — a firewall or packet filter is dropping or rejecting the probe. No definitive response is received." },
+  { domain:"Scanning", q:"Which Nmap flag enables OS detection?", opts:["-sV","-O","-A","-p"], correct:1, exp:"'-O' enables OS fingerprinting by analysing TCP/IP stack responses. '-sV' detects service versions. '-A' enables both plus scripts and traceroute." },
+  { domain:"Scanning", q:"What Nmap flag scans ALL 65535 ports?", opts:["-p 1-1024","-p-","-sP","-Pn"], correct:1, exp:"'-p-' tells Nmap to scan all ports from 1 to 65535. The default scan only covers the top 1000 most common ports." },
+  { domain:"Scanning", q:"What is banner grabbing used for?", opts:["Intercepting cookies","Identifying service version information from open ports","Mapping network topology","Cracking passwords"], correct:1, exp:"Banner grabbing retrieves service banners from open ports to identify the software name and version running. Tools: Netcat, Telnet, Nmap -sV. Useful for identifying vulnerable service versions." },
+  // EXPLOITATION
+  { domain:"Exploitation", q:"In Metasploit, what is the difference between an exploit and a payload?", opts:["They are the same thing","An exploit triggers the vulnerability; a payload executes after","A payload triggers the vulnerability; an exploit executes after","Exploits are for Linux; payloads for Windows"], correct:1, exp:"An exploit takes advantage of a vulnerability to gain code execution. A payload is the code that runs after the exploit succeeds (e.g. reverse shell, meterpreter). They are configured separately in Metasploit." },
+  { domain:"Exploitation", q:"Which CVE identifier is associated with the EternalBlue SMB exploit?", opts:["CVE-2017-0144 (MS17-010)","CVE-2014-0160 (Heartbleed)","CVE-2021-44228 (Log4Shell)","CVE-2019-0708 (BlueKeep)"], correct:0, exp:"MS17-010 (CVE-2017-0144) is the EternalBlue vulnerability in Windows SMBv1. It was used by WannaCry ransomware and is the most-tested exploit in CEH practical scenarios." },
+  { domain:"Exploitation", q:"What Metasploit command shows all configurable options for a selected module?", opts:["show exploits","list options","show options","info module"], correct:2, exp:"'show options' displays all required and optional parameters for the currently selected module — including RHOSTS (target), LHOST (attacker), LPORT, and payload settings." },
+  { domain:"Exploitation", q:"What is a staged payload in Metasploit?", opts:["A payload that runs in multiple phases — a small stager connects back, then downloads the full payload","A payload with no shellcode","A payload that targets multiple OSes simultaneously","A payload that runs without a network connection"], correct:0, exp:"Staged payloads (e.g. windows/x64/meterpreter/reverse_tcp) use a small stager to connect back and download the full payload. Stageless payloads (windows/x64/meterpreter_reverse_tcp) send everything at once — better for restrictive networks." },
+  { domain:"Exploitation", q:"What Meterpreter command attempts privilege escalation to SYSTEM?", opts:["elevate","privesc","getsystem","sudo"], correct:2, exp:"'getsystem' in Meterpreter attempts several techniques to escalate to SYSTEM level, including Named Pipe Impersonation and Token Duplication. It's the first post-exploitation step after gaining initial access." },
+  // WEB ATTACKS
+  { domain:"Web Attacks", q:"What SQL Injection payload is used for a classic login bypass?", opts:["1==1","' OR '1'='1","SELECT * FROM users","UNION SELECT null--"], correct:1, exp:"\"' OR '1'='1\" makes the WHERE clause always true — the query returns all users regardless of the password entered. The single quote closes the string, and OR introduces the always-true condition." },
+  { domain:"Web Attacks", q:"What type of XSS stores the malicious script in the server's database?", opts:["Reflected XSS","DOM-based XSS","Stored XSS","Blind XSS"], correct:2, exp:"Stored (persistent) XSS saves the malicious script in the server's database. It executes for every user who views the affected page without needing a crafted link. More dangerous than Reflected XSS." },
+  { domain:"Web Attacks", q:"What does CSRF (Cross-Site Request Forgery) exploit?", opts:["SQL database vulnerabilities","The victim's authenticated session to perform unauthorised actions","Browser cache poisoning","Weak encryption algorithms"], correct:1, exp:"CSRF tricks an authenticated user's browser into sending a request to a trusted site. Since the browser automatically sends session cookies, the site processes it as a legitimate action from the victim." },
+  { domain:"Web Attacks", q:"Which HTTP response header helps prevent XSS attacks?", opts:["X-Frame-Options","Content-Security-Policy","Strict-Transport-Security","X-Content-Type-Options"], correct:1, exp:"Content-Security-Policy (CSP) specifies which sources of content browsers should execute. A properly configured CSP blocks inline scripts and restricts where scripts can be loaded from — the primary XSS mitigation." },
+  { domain:"Web Attacks", q:"What is an IDOR vulnerability?", opts:["Insecure Direct Object Reference — accessing resources by manipulating object identifiers","SQL injection through URL parameters","A type of XSS in API responses","Broken authentication via session tokens"], correct:0, exp:"IDOR occurs when an application uses user-controlled input (like /user/1234) to access objects directly without checking authorisation. Changing 1234 to 1235 might expose another user's data." },
+  // SESSION & SNIFFING
+  { domain:"Session/Sniff", q:"What attack sends fake ARP replies to associate an attacker's MAC with a legitimate IP?", opts:["MAC flooding","DNS spoofing","ARP spoofing/poisoning","IP spoofing"], correct:2, exp:"ARP spoofing sends gratuitous ARP replies telling the network that the attacker's MAC address corresponds to the gateway's IP. Victims send traffic to the attacker who forwards it — creating a Man-in-the-Middle position." },
+  { domain:"Session/Sniff", q:"What attack overwhelms a switch's CAM table to force it to behave like a hub?", opts:["ARP spoofing","MAC flooding","VLAN hopping","Port mirroring"], correct:1, exp:"MAC flooding fills the CAM table with thousands of fake MAC addresses. When full, the switch fails open — broadcasting all frames out all ports like a hub, enabling passive sniffing on switched networks." },
+  // PASSWORD ATTACKS
+  { domain:"Password Attacks", q:"What Hashcat -m value is used to crack NTLM hashes?", opts:["0","100","1000","3200"], correct:2, exp:"'-m 1000' specifies NTLM hash format in Hashcat. MD5 is '-m 0'. SHA-1 is '-m 100'. bcrypt is '-m 3200'. NTLM is the Windows password hash format — critical for post-exploitation." },
+  { domain:"Password Attacks", q:"What technique uses a precomputed table of hash-to-password mappings to speed up cracking?", opts:["Brute force","Dictionary attack","Rainbow table attack","Pass-the-Hash"], correct:2, exp:"Rainbow tables precompute hash values for all possible passwords in advance — cracking becomes a simple lookup. They are defeated by salting (adding a random value to the password before hashing)." },
+  { domain:"Password Attacks", q:"What is Pass-the-Hash (PtH)?", opts:["Cracking a hash using a dictionary","Authenticating using an NTLM hash without knowing the plaintext password","Sending a hash over the network in plaintext","Guessing passwords using a mask attack"], correct:1, exp:"Pass-the-Hash uses captured NTLM hashes directly for authentication — bypassing the need to crack them to plaintext. Tools: Mimikatz (capture), CrackMapExec / pth-winexe (replay). Affects Windows NTLM authentication." },
+  // PRIVILEGE ESCALATION
+  { domain:"PrivEsc", q:"What Linux command finds all SUID binaries on the system?", opts:["ls -la / | grep suid","find / -perm -4000 -type f 2>/dev/null","chmod u+s /bin/bash","locate suid"], correct:1, exp:"'find / -perm -4000' searches for files with the SUID bit set. '2>/dev/null' suppresses permission errors. Found SUID binaries can be checked against GTFOBins for privilege escalation paths." },
+  { domain:"PrivEsc", q:"What Windows privilege escalation technique exploits a service path with spaces that is not enclosed in quotes?", opts:["DLL hijacking","AlwaysInstallElevated","Unquoted service path","Token impersonation"], correct:2, exp:"Unquoted service paths cause Windows to try multiple path interpretations when spaces exist. 'C:\\Program Files\\App\\service.exe' becomes 'C:\\Program.exe' as first attempt — attackers place malicious binaries at these locations." },
+  // MALWARE & SOCIAL ENG
+  { domain:"Malware/SocEng", q:"Which type of malware encrypts a victim's files and demands payment for decryption?", opts:["Trojan","Worm","Ransomware","Spyware"], correct:2, exp:"Ransomware encrypts victim files and demands cryptocurrency payment for the decryption key. Notable examples: WannaCry, REvil, LockBit. Initial access is often via phishing or exploit." },
+  { domain:"Malware/SocEng", q:"What social engineering principle creates urgency to pressure a victim into acting without thinking?", opts:["Social proof","Scarcity/urgency","Authority","Reciprocity"], correct:1, exp:"Scarcity and urgency create time pressure that bypasses rational thinking — 'Your account will be locked in 1 hour.' Authority pretends to be someone important. Social proof uses peer behaviour to influence." },
+  // CRYPTO & IDS
+  { domain:"Crypto", q:"Which encryption algorithm is symmetric — using the same key for encryption and decryption?", opts:["RSA","ECC","AES","Diffie-Hellman"], correct:2, exp:"AES (Advanced Encryption Standard) is symmetric — the same key encrypts and decrypts. RSA and ECC are asymmetric (public/private key pairs). Diffie-Hellman is a key exchange protocol, not an encryption algorithm." },
+  { domain:"Crypto", q:"What is the difference between IDS and IPS?", opts:["IDS blocks attacks; IPS detects them","IDS detects and alerts; IPS detects and actively blocks","IDS is hardware; IPS is software","They are identical systems"], correct:1, exp:"IDS (Intrusion Detection System) monitors and alerts on suspicious activity but takes no action. IPS (Intrusion Prevention System) sits inline and actively blocks malicious traffic. IPS can cause false-positive outages if misconfigured." },
+];
+
+let currentQ = 0;
+let answers = [];
+let timerInterval = null;
+let timeLeft = 45;
+let answered = false;
+
+function startExam() {
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('examScreen').classList.add('active');
+  currentQ = 0; answers = [];
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('qNum').textContent = String(currentQ+1).padStart(2,'0');
+  document.getElementById('qDomain').textContent = q.domain;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('epFill').style.width = (currentQ/questions.length*100)+'%';
+  document.getElementById('epText').textContent = `${currentQ+1}/${questions.length}`;
+
+  const letters = ['A','B','C','D'];
+  const optsEl = document.getElementById('qOptions');
+  optsEl.innerHTML = q.opts.map((o,i) =>
+    `<div class="opt" id="opt${i}" onclick="selectOpt(${i})">
+      <span class="opt-letter">${letters[i]}.</span>${o}
+    </div>`
+  ).join('');
+
+  document.getElementById('qExplanation').classList.remove('show');
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('skipBtn').style.display = 'inline-block';
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 45;
+  const tv = document.getElementById('timerVal');
+  tv.textContent = timeLeft;
+  tv.className = 'timer-val';
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    tv.textContent = timeLeft;
+    if (timeLeft <= 15) tv.className = 'timer-val warn';
+    if (timeLeft <= 5) tv.className = 'timer-val danger';
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) autoSkip();
+    }
+  }, 1000);
+}
+
+function selectOpt(i) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const q = questions[currentQ];
+  document.getElementById(`opt${i}`).classList.add(i === q.correct ? 'correct' : 'wrong');
+  if (i !== q.correct) {
+    document.getElementById(`opt${q.correct}`).classList.add('correct');
+  }
+  document.getElementById('expText').textContent = q.exp;
+  document.getElementById('qExplanation').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('skipBtn').style.display = 'none';
+
+  answers.push({ q: currentQ, chosen: i, correct: i === q.correct, skipped: false });
+}
+
+function autoSkip() {
+  answered = true;
+  const q = questions[currentQ];
+  document.getElementById(`opt${q.correct}`).classList.add('correct');
+  document.getElementById('expText').textContent = "Time's up! " + q.exp;
+  document.getElementById('qExplanation').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('skipBtn').style.display = 'none';
+  answers.push({ q: currentQ, chosen: -1, correct: false, skipped: true });
+}
+
+function skipQuestion() {
+  clearInterval(timerInterval);
+  answers.push({ q: currentQ, chosen: -1, correct: false, skipped: true });
+  nextQuestion();
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) { showResults(); return; }
+  showQuestion();
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('examScreen').classList.remove('active');
+  document.getElementById('resultsScreen').classList.add('active');
+
+  const correct = answers.filter(a => a.correct).length;
+  const pct = Math.round(correct / questions.length * 100);
+  document.getElementById('scoreBig').innerHTML = `${correct}<span>/${questions.length}</span>`;
+  const grade = pct >= 70 ? '✓ PASS THRESHOLD MET' : '✗ MORE STUDY NEEDED';
+  document.getElementById('scoreSub').textContent = `${pct}% — ${grade} (CEH pass = ~70%)`;
+
+  // Domain breakdown
+  const domains = {};
+  questions.forEach((q,i) => {
+    if (!domains[q.domain]) domains[q.domain] = { total: 0, correct: 0 };
+    domains[q.domain].total++;
+    const ans = answers.find(a => a.q === i);
+    if (ans && ans.correct) domains[q.domain].correct++;
+  });
+
+  const rowsEl = document.getElementById('domainRows');
+  Object.entries(domains).forEach(([name, data]) => {
+    const p = Math.round(data.correct/data.total*100);
+    const cls = p >= 70 ? 'dr-good' : p >= 40 ? 'dr-mid' : 'dr-bad';
+    rowsEl.innerHTML += `
+      <div class="domain-row">
+        <div class="dr-name">${name}</div>
+        <div class="dr-track"><div class="dr-fill ${cls}" style="width:${p}%"></div></div>
+        <div class="dr-score ${cls}">${data.correct}/${data.total}</div>
+      </div>`;
+  });
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dr-fill').forEach(el => { const w = el.style.width; el.style.width='0'; setTimeout(()=>el.style.width=w,50); });
+  },100);
+
+  // Wrong answers
+  const wrongAnswers = answers.filter(a => !a.correct);
+  if (wrongAnswers.length > 0) {
+    let html = `<div class="wl-title">// WRONG ANSWERS — STUDY THESE (${wrongAnswers.length})</div>`;
+    wrongAnswers.forEach(a => {
+      const q = questions[a.q];
+      const chosen = a.skipped ? 'Skipped / Timed out' : q.opts[a.chosen];
+      html += `<div class="wrong-item">
+        <div class="wi-domain">${q.domain}</div>
+        <div class="wi-q">${q.q}</div>
+        <div class="wi-yours">✗ Your answer: ${chosen}</div>
+        <div class="wi-correct">✓ Correct: ${q.opts[q.correct]}</div>
+      </div>`;
+    });
+    document.getElementById('wrongList').innerHTML = html;
+  }
+}
+</script>
+</body>
+</html>
